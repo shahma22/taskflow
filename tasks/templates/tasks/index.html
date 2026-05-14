@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #0f0f13; color: #fff; min-height: 100vh; display: flex; }
+    .sidebar { width: 260px; background: #1a1a24; padding: 30px 20px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #2a2a35; min-height: 100vh; }
+    .logo { font-size: 22px; font-weight: 700; color: #7c6aff; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
+    .nav-item { padding: 10px 15px; border-radius: 8px; color: #888; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
+    .nav-item.active { background: #2a2a3d; color: #fff; }
+    .main { flex: 1; padding: 40px; max-width: 800px; }
+    .header { margin-bottom: 30px; }
+    .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+    .header p { color: #666; font-size: 14px; }
+    .stats { display: flex; gap: 15px; margin-bottom: 20px; }
+    .stat-card { background: #1a1a24; border: 1px solid #2a2a35; border-radius: 12px; padding: 20px; flex: 1; text-align: center; }
+    .stat-card .number { font-size: 32px; font-weight: 700; color: #7c6aff; }
+    .stat-card .label { font-size: 12px; color: #666; margin-top: 4px; }
+    .progress-wrap { background: #1a1a24; border: 1px solid #2a2a35; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: #888; margin-bottom: 8px; }
+    .progress-bar { background: #2a2a35; border-radius: 99px; height: 8px; overflow: hidden; }
+    .progress-fill { height: 8px; border-radius: 99px; background: linear-gradient(90deg, #7c6aff, #a78bfa); transition: width 0.5s ease; }
+    .add-form { background: #1a1a24; border: 1px solid #2a2a35; border-radius: 12px; padding: 20px; margin-bottom: 25px; }
+    .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .form-row2 { display: flex; gap: 10px; }
+    .add-form input[type="text"] { flex: 1; background: #0f0f13; border: 1px solid #2a2a35; border-radius: 8px; padding: 12px 16px; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; }
+    .add-form input[type="text"]:focus { border-color: #7c6aff; }
+    .add-form input[type="text"]::placeholder { color: #444; }
+    .add-form input[type="date"] { background: #0f0f13; border: 1px solid #2a2a35; border-radius: 8px; padding: 10px 16px; color: #888; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; }
+    .add-form select { background: #0f0f13; border: 1px solid #2a2a35; border-radius: 8px; padding: 10px 16px; color: #888; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; }
+    .btn-add { background: #7c6aff; color: white; border: none; border-radius: 8px; padding: 12px 20px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; display: flex; align-items: center; gap: 8px; transition: background 0.2s; white-space: nowrap; }
+    .btn-add:hover { background: #6a5aed; }
+    .task-card { background: #1a1a24; border: 1px solid #2a2a35; border-radius: 12px; padding: 16px 20px; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; animation: fadeIn 0.3s ease; transition: border-color 0.2s; }
+    .task-card:hover { border-color: #3a3a4d; }
+    .task-card.completed { opacity: 0.5; }
+    .task-card.overdue { border-color: #5a2a2a; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    .task-title { flex: 1; font-size: 15px; color: #e0e0e0; }
+    .task-card.completed .task-title { text-decoration: line-through; color: #555; }
+    .task-meta { display: flex; align-items: center; gap: 8px; }
+    .badge { border-radius: 99px; padding: 3px 10px; font-size: 11px; font-weight: 500; }
+    .badge-high { background: #3a1e1e; color: #f87171; }
+    .badge-medium { background: #2a2a1e; color: #fbbf24; }
+    .badge-low { background: #1e2a1e; color: #4ade80; }
+    .badge-done { background: #1e3a2f; color: #4ade80; }
+    .badge-overdue { background: #3a1e1e; color: #f87171; }
+    .due-date { font-size: 11px; color: #666; display: flex; align-items: center; gap: 4px; }
+    .btn-complete { background: #1e3a2f; color: #4ade80; border: 1px solid #2a5a3f; border-radius: 6px; padding: 6px 14px; font-size: 12px; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+    .btn-complete:hover { background: #2a5a3f; }
+    .btn-delete { background: #3a1e1e; color: #f87171; border: 1px solid #5a2a2a; border-radius: 6px; padding: 6px 14px; font-size: 12px; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+    .btn-delete:hover { background: #5a2a2a; }
+    .empty { text-align: center; padding: 60px 20px; color: #444; }
+    .empty i { font-size: 48px; margin-bottom: 16px; display: block; }
+    .section-label { font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; margin-top: 10px; }
+</style>
+
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-check-double"></i>
+            TaskFlow
+        </div>
+        <div class="nav-item active">
+            <i class="fa-solid fa-list-check"></i>
+            All Tasks
+        </div>
+        <div class="nav-item">
+            <i class="fa-solid fa-clock"></i>
+            Pending
+        </div>
+        <div class="nav-item">
+            <i class="fa-solid fa-circle-check"></i>
+            Completed
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h1>My Tasks</h1>
+            <p>Stay organized and get things done.</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number">{{ tasks|length }}</div>
+                <div class="label">Total Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ pending_count }}</div>
+                <div class="label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">{{ done_count }}</div>
+                <div class="label">Completed</div>
+            </div>
+        </div>
+
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>Overall Progress</span>
+                <span>{{ progress }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ progress }}%"></div>
+            </div>
+        </div>
+
+        <div class="add-form">
+            <form action="{% url 'add_task' %}" method="POST">
+                {% csrf_token %}
+                <div class="form-row">
+                    <input type="text" name="title" placeholder="What needs to be done?" required>
+                </div>
+                <div class="form-row2">
+                    <select name="priority">
+                        <option value="high">🔴 High Priority</option>
+                        <option value="medium" selected>🟡 Medium Priority</option>
+                        <option value="low">🟢 Low Priority</option>
+                    </select>
+                    <input type="date" name="due_date">
+                    <button type="submit" class="btn-add">
+                        <i class="fa-solid fa-plus"></i>
+                        Add Task
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="section-label">Your Tasks</div>
+
+        {% for task in tasks %}
+        <div class="task-card {% if task.done %}completed{% endif %} {% if task.is_overdue %}overdue{% endif %}">
+            <i class="fa-solid {% if task.done %}fa-circle-check{% else %}fa-circle{% endif %}"
+               style="color: {% if task.done %}#4ade80{% else %}#333{% endif %}; font-size:18px;"></i>
+            <div style="flex:1;">
+                <div class="task-title">{{ task.title }}</div>
+                {% if task.due_date %}
+                <div class="due-date">
+                    <i class="fa-solid fa-calendar"></i>
+                    Due: {{ task.due_date }}
+                    {% if task.is_overdue %}<span style="color:#f87171;">— Overdue!</span>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="task-meta">
+                <span class="badge badge-{{ task.priority }}">{{ task.priority|title }}</span>
+                {% if task.done %}
+                    <span class="badge badge-done">Done</span>
+                {% else %}
+                    <a href="{% url 'complete_task' task.id %}">
+                        <button class="btn-complete">Complete</button>
+                    </a>
+                {% endif %}
+                <a href="{% url 'delete_task' task.id %}">
+                    <button class="btn-delete">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty">
+            <i class="fa-solid fa-inbox"></i>
+            <p>No tasks yet. Add one above!</p>
+        </div>
+        {% endfor %}
+    </div>
+<script>
+    // Greeting based on time
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    document.querySelector('.header h1').textContent = greeting + ' 👋';
+
+    // Search functionality
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.placeholder = '🔍 Search tasks...';
+    searchInput.style.cssText = 'width:100%; background:#0f0f13; border:1px solid #2a2a35; border-radius:8px; padding:10px 16px; color:#fff; font-size:14px; font-family:Inter,sans-serif; outline:none; margin-bottom:15px;';
+    document.querySelector('.section-label').before(searchInput);
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase();
+        document.querySelectorAll('.task-card').forEach(card => {
+            const title = card.querySelector('.task-title').textContent.toLowerCase();
+            card.style.display = title.includes(query) ? 'flex' : 'none';
+        });
+    });
+</script>
+</body>
+</html>
